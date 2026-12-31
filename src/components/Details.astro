@@ -1,0 +1,81 @@
+---
+import { render } from 'astro:content';
+import { config } from '../config';
+import type { Project } from '../lib/content';
+interface Props {projects: Project[]}
+const { projects } = Astro.props;
+const { labels } = config;
+---
+<dialog id="project" aria-labelledby={projects.length ? "title-"+projects[0].id : undefined}>
+  <div class="viewer">
+    {projects.map(async project => {
+      const { Content } = await render(project);
+      const { id, data } = project;
+      return <article hidden id={'item-'+id}>
+        <img loading="lazy" src={data.image} alt={data.alt}/>
+        <div class="copy">
+          <p class="meta">{data.category} · {data.year}</p>
+          <h2 id={'title-'+id}>{data.title}</h2>
+          <div class="prose"><Content /></div>
+          {data.sample && <small>{labels.sampleProject}</small>}
+        </div>
+      </article>
+    })}
+    <form method="dialog"><button autofocus>{labels.close}</button></form>
+    {projects.length>1 && <nav>
+      <button data-move="-1">{labels.previous}</button>
+      <button data-move="1">{labels.next}</button>
+    </nav>}
+  </div>
+</dialog>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const viewer = document.querySelector<HTMLDialogElement>('#project');
+    if (!viewer) return;
+    const pieces = [...viewer.querySelectorAll('article')];
+    let index = 0;
+    function select(i:number) {
+      index = (i + pieces.length)%pieces.length;
+      pieces.forEach((article,n) => article.hidden = n!==index);
+      viewer!.setAttribute('aria-labelledby',pieces[index].querySelector('h2')!.id);
+      viewer!.scrollTop = 0;
+    }
+    document.querySelectorAll<HTMLButtonElement>('[data-project]').forEach(button => {
+      button.onclick = () => {
+        select(pieces.findIndex(item => item.id === 'item-'+button.dataset.project));
+        viewer.showModal();
+      };
+    });
+    viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
+    viewer.querySelectorAll<HTMLButtonElement>('[data-move]').forEach(button => {
+      button.onclick = () => select(index+Number(button.dataset.move));
+    });
+    viewer.onkeydown = e => {
+      if (e.key === 'ArrowRight') select(index+1);
+      if (e.key === 'ArrowLeft') select(index-1);
+    };
+  });
+</script>
+<style>
+  dialog { background:var(--paper); color:var(--ink); width:min(1060px,92vw); max-height:90svh; padding:0; border:none; overscroll-behavior:contain }
+  dialog::backdrop { background:#1b0d16a8 }
+  .viewer { position:relative }
+  article { display:grid; grid-template-columns:55% 45%; align-items:center; }
+  img { width:100%; max-height:90svh; object-fit:contain; }
+  .copy { padding:5rem 10% }
+  .meta,small { font:400 .9rem/1.4 var(--mono); color:var(--muted) }
+  h2 { margin:1rem 0; font-size:clamp(2rem,3vw,3rem); letter-spacing:-.055em; line-height:1.09; font-weight:560 }
+  .prose { line-height:1.6; text-wrap:pretty }
+  small { display:block; margin-top:1.5rem }
+  form,nav { position:absolute; right:4.5%; font-size:1rem }
+  form { top:1.3rem }
+  nav { bottom:1.3rem; display:flex; gap:1.6rem }
+  button:hover { text-decoration:underline .18em var(--accent); text-underline-offset:.2em }
+  @media(max-width:750px) {
+    .viewer { padding-top:3rem }
+    article { display:block }
+    img { max-height:45svh; }
+    .copy { padding:1.6rem 1.3rem 4.5rem; }
+    form { top:.7rem }
+  }
+</style>

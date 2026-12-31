@@ -1,0 +1,8 @@
+---
+import Site from '../../layouts/Site.astro';
+import Blog from '../../components/Blog.astro';
+import { config } from '../../config';
+---
+<Site title={config.labels.blog} blog>
+  <Blog />
+</Site>

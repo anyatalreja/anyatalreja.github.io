@@ -1,0 +1,18 @@
+---
+import Site from '../../layouts/Site.astro';
+import Gallery from '../../components/Gallery.astro';
+import { getProjects, getCategories, categorySlug } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return getCategories(projects).map(category => ({
+    params: { category: categorySlug(category) },
+    props: { category, projects: projects.filter(p => p.data.category === category) },
+  }));
+}
+
+const { category, projects } = Astro.props;
+---
+<Site title={category} category={category}>
+  <Gallery projects={projects} category={category} />
+</Site>

@@ -1,0 +1,134 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { Content as Profile } from '../../content/profile.md';
+import { config } from '../config';
+import { getPosts, getProjects, getCategories, categoryPath, postPath } from '../lib/content';
+import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../styles.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  category?: string;
+  blog?: boolean;
+  currentPost?: string;
+  error?: boolean;
+}
+const { site, style, gallery, labels, rss } = config;
+const { title, description, category, blog, currentPost, error } = Astro.props;
+const [projects, posts] = await Promise.all([getProjects(), getPosts()]);
+const categories = getCategories(projects);
+const randomChoices = posts.filter(post => post.id !== currentPost).map(postPath);
+const vars = {
+  '--font': style.font, '--mono': style.mono, '--base': style.background,
+  '--black': style.ink, '--gray': style.muted, '--accent': style.accent,
+  '--night': style.night, '--night-ink': style.nightInk, '--night-muted': style.nightMuted,
+  '--edge': style.edge, '--gutter': style.gutter, '--rail': style.rail,
+  '--columns': gallery.columns, '--ratio': gallery.ratio,
+  '--first-mark': style.underlines[0], '--second-mark': style.underlines[1] ?? style.underlines[0],
+};
+---
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <ClientRouter />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content={description ?? site.description} />
+    {!error && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    <link rel="icon" href={site.favicon} />
+    {rss.enabled && <link rel="alternate" type="application/rss+xml" href="/rss.xml" title={rss.title || site.name} />}
+    <title>{[title, site.name].filter(Boolean).join(' · ')}</title>
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('anya-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {}
+    </script>
+    {site.customCSS && <style is:inline set:html={site.customCSS} />}
+  </head>
+  <body style={vars}>
+    <div class="page" data-colors={JSON.stringify(style.underlines)}>
+      <aside class="rail">
+        <header class="profile">
+          <h1>
+            <a class="signature" href="/">
+              {site.logo ? <img src={site.logo} alt="" /> : <svg viewBox="-24 -24 48 48" aria-hidden="true">
+                {Array.from({length:12},(_,i) => <ellipse cy="-10" rx="4.7" ry="13" transform={'rotate('+i*30+')'}/>)}
+                <circle r="4.6"/>
+              </svg>}
+              {site.name}
+            </a>
+          </h1>
+          <div class="bio"><Profile /></div>
+          <nav class="filters" aria-label={labels.all}>
+            {['', ...categories].map(name => (
+              <a href={name ? categoryPath(name) : '/'} aria-current={!blog && !error && name===(category ?? '') ? 'page' : undefined}>
+                {name || labels.all}<sup>{name ? projects.filter(p => p.data.category===name).length : projects.length}</sup>
+              </a>
+            ))}
+          </nav>
+          <nav class="writing" aria-label={labels.blog}>
+            <a class="colored" aria-current={blog ? 'page' : undefined} href="/blog/">{labels.blog}</a>
+            {randomChoices.length>0 && <button title={labels.random} aria-label={labels.random} data-random={JSON.stringify(randomChoices)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(12 12 12)">
+                <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                {[[8,8],[16,8],[12,12],[8,16],[16,16]].map(([x,y])=><circle cx={x} cy={y} r="1.3" fill="currentColor"/>)}
+              </g></svg>
+              {labels.random}
+            </button>}
+          </nav>
+        </header>
+        <footer class="foot">
+          <span>{site.copyright}</span>
+          <div class="utilities">
+            <button class="theme" data-theme-toggle data-light={labels.light} data-dark={labels.dark} title={labels.dark} aria-label={labels.dark}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path class="moon" d="M21 13A9.5 9.5 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/>
+                <g class="sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></g>
+              </svg>
+            </button>
+          </div>
+        </footer>
+      </aside>
+      <main><slot /></main>
+    </div>
+  </body>
+</html>
+<script>
+  import { navigate } from 'astro:transitions/client';
+  const doc = document.documentElement;
+  document.addEventListener('astro:before-swap', event => {
+    event.newDocument.documentElement.dataset.theme = doc.dataset.theme ?? 'light';
+  });
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+    function setLabel() {
+      const target = doc.dataset.theme === 'dark' ? 'light' : 'dark';
+      button.title = button.dataset[target]!;
+      button.setAttribute('aria-label', button.title);
+    }
+    setLabel();
+    button.onclick = () => {
+      doc.dataset.theme = doc.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('anya-theme', doc.dataset.theme); } catch {}
+      setLabel();
+    };
+    const random = document.querySelector<HTMLButtonElement>('[data-random]');
+    if (random) {
+      const paths = JSON.parse(random.dataset.random!);
+      random.onclick = () => navigate(paths[Math.floor(Math.random()*paths.length)]);
+    }
+    const colors:string[] = JSON.parse(document.querySelector<HTMLElement>('.page')!.dataset.colors!);
+    const links = document.querySelectorAll<HTMLElement>('.colored, .bio a, .prose a');
+    let current = 0;
+    function shuffle() {
+      current = (current+1)%colors.length;
+      links.forEach((link,i) => link.style.setProperty('--mark',colors[(i+current)%colors.length]));
+    }
+    links.forEach(link => {
+      link.addEventListener('mouseenter',shuffle);
+      link.addEventListener('focus',shuffle);
+    });
+  });
+</script>

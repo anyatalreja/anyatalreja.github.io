@@ -1,0 +1,28 @@
+{
+  "name": "anya-talreja",
+  "version": "1.0.0",
+  "description": "Anya Talreja’s portfolio and blog",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "npm run build && node scripts/verify.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "astro": "^5.18.2",
+    "smol-toml": "^1.9.1"
+  },
+  "private": true,
+  "devDependencies": {
+    "@astrojs/check": "0.9.4",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@astrojs/language-server": "2.15.4"
+  }
+}

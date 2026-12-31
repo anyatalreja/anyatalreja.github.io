@@ -1,0 +1,49 @@
+---
+import { config } from '../config';
+import { categoryPath, type Project } from '../lib/content';
+import Details from './Details.astro';
+
+interface Props { projects: Project[]; category?: string }
+const { projects, category } = Astro.props;
+---
+<section class="catalog" aria-label={category || config.labels.all}>
+  {!projects.length && <p>{config.labels.empty}</p>}
+  <div class="entries">
+    {projects.map(({id, data}, i) => (
+      <article class:list={['entry', { stacked: data.category.length > 8 }]}>
+        <button data-project={id} aria-haspopup="dialog">
+          <span class="media">
+            <img src={data.image} alt={data.alt} loading={i<6?'eager':'lazy'} fetchpriority={i===0?'high':'auto'} />
+          </span>
+          <span class="name">{data.title}</span>
+        </button>
+        <a class="kind" href={categoryPath(data.category)}>#{data.category.toLowerCase()}</a>
+      </article>
+    ))}
+  </div>
+</section>
+{!!projects.length && <Details projects={projects} />}
+<style>
+  .entries { display:grid; grid-template-columns:repeat(var(--columns),minmax(0,1fr)); gap:calc(var(--gutter)*1.44) var(--gutter) }
+  .entry { position:relative; min-width:0; overflow-wrap:anywhere }
+  .entry button { display:block; width:100% }
+  .media { display:block; background:#8a60650a; aspect-ratio:var(--ratio); overflow:hidden }
+  img { width:100%; height:100%; object-fit:cover; transition:opacity .2s }
+  button:hover img { opacity:.83 }
+  .name { display:block; margin-top:.59rem; font-size:clamp(.925rem,1.08vw,1.23rem); font-weight:530; line-height:1.35; letter-spacing:-.029em; padding-right:5em }
+  .kind { position:absolute; bottom:.04rem; right:0; font:400 clamp(.83rem,.96vw,1.1rem)/1.4 var(--mono); color:var(--muted); letter-spacing:-.05em }
+  .kind:hover { color:var(--ink); text-decoration:underline .18em var(--accent); text-underline-offset:.16em }
+  .stacked .name { padding-right:0 }
+  .stacked .kind { position:static }
+  @media(max-width:1180px) {
+    .entries { grid-template-columns:repeat(min(2,var(--columns)),minmax(0,1fr)) }
+  }
+  @media(max-width:900px) {
+    .entries { grid-template-columns:repeat(min(3,var(--columns)),minmax(0,1fr)) }
+  }
+  @media(max-width:690px) {
+    .entries { grid-template-columns:repeat(min(2,var(--columns)),minmax(0,1fr)); row-gap:1.45rem }
+    .name { padding-right:0; margin-top:.48em; font-size:.95rem }
+    .kind { position:static; font-size:.8125rem }
+  }
+</style>
