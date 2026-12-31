@@ -92,3 +92,11 @@ Set `enabled = true` to generate `/rss.xml`, add a link on the blog and let read
 - `npm run preview` serves the latest build locally.
 
 Deploy the contents of `dist/` to the root of a static host. Replace the previous output when publishing so removed files, including a disabled feed, disappear.
+
+## GitHub Pages
+
+The production URL is [anyatalreja.github.io](https://anyatalreja.github.io/). This is a user site served from the domain root. The URL in `site.toml` controls Astro’s canonical links and any future RSS links.
+
+Choose **GitHub Actions** under **Settings → Pages → Build and deployment → Source** in the repository. This is a one-time setting. Every push to `main` then runs [Deploy Astro to GitHub Pages](https://github.com/anyatalreja/anyatalreja.github.io/actions/workflows/pages.yml). You can also select **Run workflow** on `main` to publish the current revision.
+
+The workflow installs locked dependencies on Node.js 24, checks the source, builds and verifies the static site, and publishes only `dist/`. Its deployment job uses GitHub’s built-in Pages permissions. No personal token or separate publishing branch is needed.
