@@ -1,0 +1,11 @@
+---
+import Site from '../layouts/Site.astro';
+import { Content } from '../../content/not-found.md';
+import { config } from '../config';
+---
+<Site title={config.labels.notFound} error>
+  <section class="prose">
+    <h2>{config.labels.notFound}</h2>
+    <Content />
+  </section>
+</Site>

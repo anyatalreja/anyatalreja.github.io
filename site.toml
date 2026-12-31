@@ -1,0 +1,60 @@
+# Edit the introduction in content/profile.md, and the pieces in content/projects/
+# and content/posts/. Images use public/ as the root, for example /images/wings.webp.
+[site]
+lang = "en"
+name = "Anya Talreja"
+description = "Anya Talreja’s portfolio of fashion design, artwork and CAD studies inspired by nature."
+url = "https://anyatalreja.github.io"
+favicon = "/flower.svg"
+# Leave blank for the flower in the current accent color, or supply an image path.
+logo = ""
+copyright = "© Anya Talreja 2026"
+customCSS = ""
+
+# Turn this on to publish /rss.xml, its discovery link and the blog's RSS link.
+[rss]
+enabled = false
+# Optional overrides. Empty strings use the site's name and description.
+title = ""
+description = ""
+
+[gallery]
+columns = 3
+ratio = "4 / 5"
+# List category names in the order you prefer. Unlisted categories follow automatically.
+categories = ["Fashion", "Artwork", "CAD"]
+
+[style]
+font = "'Inter Variable', 'Helvetica Neue', Arial, sans-serif"
+mono = "'IBM Plex Mono', monospace"
+background = "#fff4f8"
+ink = "#211d1f"
+muted = "#796c72"
+accent = "#fa609d"
+underlines = ["#ff75ac", "#a696ff", "#eb9d4e", "#5bc5ac"]
+night = "#211c20"
+nightInk = "#fff6fa"
+nightMuted = "#c7b8c2"
+# Use CSS lengths or clamp() expressions.
+edge = "clamp(24px, 2.5vw, 54px)"
+gutter = "clamp(16px, 1.65vw, 36px)"
+rail = "clamp(300px, 25.7vw, 470px)"
+
+[labels]
+all = "All work"
+blog = "Blog"
+random = "Random post"
+rss = "RSS"
+tags = "Filter by tag"
+showAll = "All posts"
+back = "Back to blog"
+light = "Light mode"
+dark = "Dark mode"
+close = "Close"
+next = "Next"
+previous = "Previous"
+sampleProject = "Sample project"
+samplePost = "Sample post"
+empty = "More work coming soon."
+emptyBlog = "New posts coming soon."
+notFound = "Page not found"

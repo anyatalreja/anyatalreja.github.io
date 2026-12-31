@@ -1,0 +1,114 @@
+*,*::before,*::after { box-sizing:border-box }
+html { scroll-padding:1rem; }
+body,h1,h2,h3,p,figure { margin:0 }
+body {
+  --paper:var(--base); --ink:var(--black); --muted:var(--gray);
+  --hair:color-mix(in srgb,var(--ink) 16%,transparent);
+  font:400 1rem/1.43 var(--font);
+  letter-spacing:-.021em;
+  color:var(--ink); background:var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+[data-theme=dark] body { --paper:var(--night); --ink:var(--night-ink); --muted:var(--night-muted); color-scheme:dark; }
+button,a { color:inherit; font:inherit; letter-spacing:inherit; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+button { border:0; background:none; padding:0; text-align:left; }
+img,svg { display:block }
+img { max-width:100% }
+button:focus-visible,a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+[hidden] { display:none !important }
+::selection { background:var(--accent); color:black }
+:root:has(dialog[open]) { overflow:hidden }
+.page {
+  --profile-gap:clamp(2rem,5vh,4rem);
+  display:grid; grid-template-columns:var(--rail) minmax(0,1fr);
+  grid-template-rows:auto 1fr; min-height:100svh;
+}
+.rail { display:contents }
+@media(min-width:901px) {
+  .rail {
+    grid-row:1/3; align-self:start; position:sticky; top:0;
+    display:flex; flex-direction:column; height:100svh; overflow-y:auto;
+  }
+}
+main { grid-column:2; grid-row:1/3; min-width:0; padding:var(--edge) var(--edge) var(--edge) 0; }
+.profile { display:flex; flex-direction:column; gap:var(--profile-gap); padding:var(--edge) clamp(36px,3.8vw,80px) 24px var(--edge); }
+h1 { font-size:clamp(1.55rem,1.94vw,2.25rem); font-weight:600; letter-spacing:-.057em; line-height:1.15 }
+.signature { display:inline-flex; align-items:center; gap:.39em; }
+.signature img { width:1.28em; height:1.28em; object-fit:contain }
+.signature svg { width:1.28em; height:1.28em; flex:none; fill:var(--accent); transition:transform .45s ease-out }
+.signature circle { fill:var(--paper) }
+.signature:hover svg { transform:rotate(60deg) }
+.bio { max-width:32ch; font-size:clamp(1rem,1.17vw,1.26rem); line-height:1.46; letter-spacing:-.024em; text-wrap:pretty; }
+.bio p+p { margin-top:1.12em; color:color-mix(in srgb,var(--ink) 74%,var(--paper)) }
+.bio a { --mark:var(--first-mark) }
+.bio a:nth-of-type(even) { --mark:var(--second-mark) }
+:is(.colored,.bio a,.prose a) { text-decoration:underline; text-decoration-color:var(--mark,var(--accent)); text-decoration-thickness:.16em; text-underline-offset:.17em; text-decoration-skip-ink:none }
+:is(.colored,.bio a,.prose a):hover { text-decoration-thickness:.25em }
+.filters,.writing { display:flex; align-items:flex-start; flex-direction:column; gap:.5rem; font-size:clamp(1rem,1.15vw,1.25rem) }
+.filters a { position:relative; color:var(--muted); padding-block:1px }
+.filters [aria-current],.filters a:hover { color:var(--ink) }
+.filters [aria-current] { font-weight:550; }
+.filters [aria-current]::before { content:""; width:.52em; height:.52em; border-radius:50%; background:var(--accent); position:absolute; top:50%; left:-1.03em; transform:translateY(-50%) }
+sup { font:400 .71em/1 var(--mono); color:var(--muted); margin-left:.4em; vertical-align:super; }
+.writing { gap:.8rem; }
+.writing a { font-weight:510; }
+.writing button { display:flex; align-items:center; gap:7px; color:var(--muted); font:400 .9rem/1.4 var(--mono); letter-spacing:-.04em; }
+.writing svg { width:1.28em; height:1.28em; transition:transform .28s }
+.writing button:hover svg { transform:rotate(-34deg); color:var(--accent) }
+.writing button:hover, .utilities button:hover { color:var(--ink) }
+.foot { margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px var(--edge) var(--edge); font-size:.875rem; color:var(--muted) }
+.utilities { display:flex; gap:20px; align-items:center; }
+.theme { padding:.37em; margin:-.37em }
+.theme svg { width:1.28em; height:1.28em }
+[data-theme=dark] .moon,html:not([data-theme=dark]) .sun { display:none }
+@media(max-height:730px) {
+  .profile { --profile-gap:1.6rem; }
+}
+
+@media(max-width:900px) {
+  .page {
+    --edge:clamp(18px,4.6vw,36px); --gutter:clamp(12px,3vw,20px);
+    display:flex; flex-direction:column; padding:var(--edge);
+  }
+  main { width:100%; padding:0; flex:1 }
+  .profile { width:100%; padding:0 0 1.6rem; position:static; display:grid; grid-template-columns:1fr auto; gap:1.5rem .5rem; align-items:center }
+  .signature { display:flex; font-size:1.45rem; gap:.32em }
+  .bio { max-width:56ch; grid-column:1/-1; line-height:1.4; font-size:1rem }
+  .bio p+p { margin-top:.65em }
+  .writing { grid-column:2; grid-row:1; flex-direction:row; align-items:center; gap:1.2rem; font-size:1rem }
+  .filters { grid-column:1/-1; flex-flow:row wrap; gap:.6em 1.6em; font-size:1rem }
+  .filters [aria-current]::before { content:none }
+  .filters [aria-current] { text-decoration:underline .16em var(--accent); text-underline-offset:.35em }
+  main { order:1 }
+  .foot { order:2; position:static; flex-direction:row; justify-content:space-between; align-items:center; padding:3rem 0 0; width:100% }
+}
+@media(max-width:600px) {
+  .writing { gap:14px }
+  .writing button { font-size:0 }
+  .writing svg { width:21px; height:21px; color:var(--ink) }
+  .filters { font-size:.95rem; gap:.6em 1.18em; justify-content:space-between; }
+  .filters sup { font-size:.69em; margin-left:.2em; }
+  .foot { font-size:.8125rem }
+}
+@media(max-width:365px) {
+  .filters { font-size:.875rem; gap:.6em .75em }
+  .signature { font-size:1.25rem }
+  .utilities { gap:10px }
+  .foot { gap:12px; flex-wrap:wrap }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition-duration:.01ms!important; animation-duration:.01ms!important; scroll-behavior:auto!important }
+}
+/* The theme stays reachable above the fold on shorter screens. */
+@media(max-height:710px) and (min-width:901px) {
+  .profile { gap:1.35rem; padding-bottom:1rem }
+  .foot { padding-block:1rem; gap:4px }
+}
+
+.prose,.bio { overflow-wrap:anywhere }
+.prose :is(p,ul,ol,blockquote,pre,h1,h2,h3,h4,figure)+* { margin-top:1em }
+.prose :is(h1,h2,h3,h4) { font-size:1.2em; letter-spacing:-.035em; line-height:1.25 }
+.prose img,.bio img { height:auto }
+.prose pre { overflow:auto; padding:1rem; background:var(--hair) }
+.prose blockquote { margin-inline:0; border-left:3px solid var(--accent); padding-left:1em }
+.prose :is(pre,code) { font-family:var(--mono) }

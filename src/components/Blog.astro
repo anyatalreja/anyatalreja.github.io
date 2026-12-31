@@ -1,0 +1,84 @@
+---
+import { render } from 'astro:content';
+import { config } from '../config';
+import { getPosts, postPath, displayDate, type Post } from '../lib/content';
+
+interface Props { post?: Post }
+const { post } = Astro.props;
+const { labels, style, rss } = config;
+const posts = await getPosts();
+const tags = [...new Set(posts.flatMap(item => item.data.tags))];
+const Content = post && (await render(post)).Content;
+const archive = '/blog/';
+---
+<section class="journal">
+  {post && Content ?
+    <article>
+      <a class="colored" href={archive}>{labels.back}</a>
+      <h2>{post.data.title}</h2>
+      <p class="meta"><time datetime={post.data.date.toISOString()}>{displayDate(post.data.date)}</time>{post.data.sample && ' · ' + labels.samplePost}</p>
+      <img src={post.data.image} alt={post.data.alt} />
+      <div class="body prose"><Content /></div>
+      <div class="links">
+        {post.data.tags?.map(tag => <a href={archive+'?tag='+encodeURIComponent(tag)}>#{tag}</a>)}
+      </div>
+    </article>
+    :
+    <>
+      <header><h2>{labels.blog}</h2>{rss.enabled && <a class="colored" href="/rss.xml" data-astro-reload>{labels.rss}</a>}</header>
+      {!!tags.length && <nav class="links" aria-label={labels.tags}>
+        {['',...tags].map(tag => <a data-tag={tag} href={tag ? '?tag='+encodeURIComponent(tag) : archive}>{tag ? '#'+tag : labels.showAll}</a>)}
+      </nav>}
+      {posts.map((item,i) =>
+        <article class="teaser" data-tags={JSON.stringify(item.data.tags ?? [])}>
+          <a class="post" href={postPath(item)}>
+            <img loading="lazy" src={item.data.image} alt={item.data.alt}/>
+            <div>
+              <p class="meta"><time datetime={item.data.date.toISOString()}>{displayDate(item.data.date)}</time>{item.data.sample && ' · ' + labels.samplePost}</p>
+              <h3><span class="colored" style={{'--mark':style.underlines[i%style.underlines.length]}}>{item.data.title}</span></h3>
+              <p>{item.data.summary}</p>
+            </div>
+          </a>
+        </article>
+      )}
+      {!posts.length && <p>{labels.emptyBlog}</p>}
+    </>
+  }
+</section>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const options = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-tag]'));
+    const choice = new URLSearchParams(location.search).get('tag');
+    const selected = options.find(link => link.dataset.tag === choice) ?? options[0];
+    if (!selected) return;
+    selected.setAttribute('aria-current','page');
+    if (selected.dataset.tag) {
+      document.querySelectorAll<HTMLElement>('[data-tags]').forEach(item => {
+        item.hidden = !JSON.parse(item.dataset.tags!).includes(selected.dataset.tag);
+      });
+    }
+  });
+</script>
+<style>
+  .journal { max-width:50rem; margin:0 auto 0 0; font-size:1.05rem; line-height:1.55 }
+  header { display:flex; align-items:center; justify-content:space-between; }
+  h2 { font-size:clamp(2rem,3vw,3.5rem); font-weight:580; line-height:1.12; letter-spacing:-.05em }
+  article h2 { margin:1.75rem 0 1rem; }
+  h3 { font-weight:540; font-size:clamp(1.25rem,1.65vw,1.9rem); line-height:1.32; letter-spacing:-.034em; margin:.45rem 0 .75rem }
+  .links,.meta,header a,article>a:first-child:not(.post) { font:400 .9rem/1.5 var(--mono); color:var(--muted) }
+  .links { display:flex; gap:8px 20px; flex-wrap:wrap; margin:2rem 0; }
+  .links a:hover,.links [aria-current] { color:var(--ink); text-decoration:underline .2em var(--accent); text-underline-offset:.25em }
+  .teaser { border-top:1px solid var(--hair); padding:1.8rem 0; }
+  .post { display:grid; grid-template-columns:21% 1fr; align-items:center; gap:var(--gutter) }
+  .post img { width:100%; aspect-ratio:1; object-fit:cover }
+  .post:hover span { text-decoration-thickness:.26em }
+  article>img { width:min(100%,32rem); margin:2rem 0; }
+  .body { max-width:59ch;  font-size:clamp(1.08rem,1.3vw,1.32rem); }
+  @media(max-width:560px) {
+    .post { grid-template-columns:23% 1fr; align-items:start }
+    .post img { aspect-ratio:4/5 }
+    .meta { font-size:.78rem }
+    h3 { font-size:1.15rem }
+    .post p:last-child { font-size:.96rem; line-height:1.35 }
+  }
+</style>

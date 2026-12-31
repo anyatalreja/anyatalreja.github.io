@@ -1,0 +1,14 @@
+---
+import Site from '../../layouts/Site.astro';
+import Blog from '../../components/Blog.astro';
+import { getPosts } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map(post => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+---
+<Site title={post.data.title} description={post.data.summary} blog currentPost={post.id}>
+  <Blog post={post} />
+</Site>
