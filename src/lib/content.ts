@@ -6,7 +6,15 @@ export type Post = CollectionEntry<'posts'>;
 
 export async function getProjects() {
   const items = await getCollection('projects', ({ data }) => !data.draft);
-  return items.sort((a,b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+  const ordered = items.sort((a,b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+  // Use the spelling from site.toml for filters, even if an editor enters “cad”.
+  const names = new Map(config.gallery.categories.map(name => [name.toLowerCase(), name]));
+  return ordered.map(item => {
+    const key = item.data.category.toLowerCase();
+    const category = names.get(key) ?? item.data.category;
+    names.set(key, category);
+    return { ...item, data: { ...item.data, category } };
+  });
 }
 
 export async function getPosts() {
@@ -20,7 +28,8 @@ export function categorySlug(category: string) {
 
 export function getCategories(projects: Project[]) {
   const used = new Set(projects.map(p => p.data.category));
-  const names = [...new Set([...config.gallery.categories.filter(c => used.has(c)), ...used])];
+  // Keep links in the introduction valid while all work in a category is drafted.
+  const names = [...new Set([...config.gallery.categories, ...used])];
   const slugs = names.map(categorySlug);
   if (slugs.includes('') || new Set(slugs).size !== slugs.length) {
     throw new Error('Project categories must have distinct URL names. Check the category fields in content/projects/.');
