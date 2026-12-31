@@ -1,0 +1,224 @@
+media:
+  label: Images
+  input: public/images
+  output: /images
+  extensions: [jpg, jpeg, png, webp, avif, gif]
+  rename: safe
+
+settings:
+  content:
+    merge: true
+  site:
+    url: https://anyatalreja.github.io
+
+content:
+  - name: profile
+    label: Introduction
+    type: file
+    path: content/profile.md
+    operations: false
+    site: { path: / }
+    fields:
+      - name: body
+        label: About me
+        description: Shown beside the gallery and on the blog. Select text to add a link.
+        type: rich-text
+        required: true
+
+  - name: projects
+    label: Portfolio
+    type: collection
+    path: content/projects
+    filename: '{primary}.md'
+    subfolders: false
+    operations: { rename: false }
+    create: { label: Add a project }
+    site: { path: / }
+    view:
+      primary: title
+      fields: [image, title, category, order, draft]
+      search: [title, category, year]
+      sort: [order, title, category, year]
+      default: { sort: order, order: asc }
+    fields:
+      - { name: title, label: Project title, type: string, required: true }
+      - name: category
+        label: Category
+        type: string
+        required: true
+        description: Use Fashion, Artwork or CAD, or enter a new category to create a filter.
+        pattern:
+          regex: '[A-Za-z0-9\u00C0-\uFFFF]'
+          message: Include a letter or number in the category name.
+      - { name: year, label: Year, type: string, required: true }
+      - name: order
+        label: Gallery position
+        type: number
+        default: 1000
+        description: Lower numbers come first. Use 15 to place a project between 10 and 20.
+      - { name: image, component: cover }
+      - { name: alt, component: alt }
+      - { name: body, label: Project description, type: rich-text }
+      - { name: sample, component: sample }
+      - { name: draft, component: draft }
+
+  - name: posts
+    label: Blog
+    type: collection
+    path: content/posts
+    filename: '{primary}.md'
+    subfolders: false
+    operations: { rename: false }
+    create: { label: Write a post }
+    site: { path: '/blog/{basename}/' }
+    view:
+      primary: title
+      fields: [image, title, date, draft]
+      search: [title, tags, summary]
+      sort: [date, title]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Post title, type: string, required: true }
+      - name: date
+        label: Post date
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+        description: Newest posts appear first. The date does not schedule publication.
+      - name: summary
+        label: Short summary
+        type: text
+        required: true
+        description: Appears in the blog listing and the optional RSS feed.
+      - { name: tags, label: Tags, type: string, list: true }
+      - { name: image, component: cover }
+      - { name: alt, component: alt }
+      - { name: body, label: Post, type: rich-text }
+      - { name: sample, component: sample }
+      - { name: draft, component: draft }
+
+  - name: preferences
+    label: Site settings
+    type: file
+    path: site.toml
+    operations: false
+    site: { path: / }
+    fields:
+      - name: site
+        label: Identity
+        type: object
+        required: true
+        collapsible: true
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: description, label: Search description, type: text, required: true }
+          - { name: copyright, label: Footer, type: string, required: true }
+          - name: logo
+            type: image
+            label: Logo
+            description: Leave empty for the original flower.
+          - { name: favicon, label: Browser icon path, type: string, required: true }
+          - { name: lang, label: Language code, type: string, required: true }
+          - { name: url, label: Published site address, type: string, readonly: true }
+      - name: gallery
+        label: Gallery
+        type: object
+        required: true
+        collapsible: { collapsed: true }
+        fields:
+          - name: columns
+            label: Desktop columns
+            type: number
+            required: true
+            options: { min: 1 }
+          - name: ratio
+            label: Thumbnail proportions
+            type: string
+            required: true
+            description: Enter width / height. Use 4 / 5 for portrait or 1 / 1 for square.
+          - name: categories
+            label: Filter order
+            type: string
+            list: true
+            description: Drag to reorder. New project categories appear after this list.
+      - name: style
+        label: Colors, fonts and spacing
+        type: object
+        required: true
+        collapsible: { collapsed: true }
+        fields:
+          - { name: accent, label: Accent, type: color, required: true }
+          - { name: underlines, label: Link colors, type: color, required: true, list: { min: 1 } }
+          - { name: background, label: Page background, type: color, required: true }
+          - { name: ink, label: Main text, type: color, required: true }
+          - { name: muted, label: Secondary text, type: color, required: true }
+          - { name: night, label: Dark mode background, type: color, required: true }
+          - { name: nightInk, label: Dark mode text, type: color, required: true }
+          - { name: nightMuted, label: Dark mode secondary text, type: color, required: true }
+          - { name: font, label: Main font, type: string, required: true }
+          - { name: mono, label: Detail font, type: string, required: true }
+          - { name: edge, label: Page margins, type: string, required: true }
+          - { name: gutter, label: Space between images, type: string, required: true }
+          - { name: rail, label: Sidebar width, type: string, required: true }
+      - name: rss
+        label: RSS feed
+        type: object
+        collapsible: { collapsed: true }
+        fields:
+          - { name: enabled, label: Publish the blog feed, type: boolean, default: false }
+          - { name: title, label: Optional feed title, type: string }
+          - { name: description, label: Optional feed description, type: text }
+      - name: labels
+        label: Navigation and button text
+        type: object
+        required: true
+        collapsible: { collapsed: true }
+        fields:
+          - { name: all, label: All work, type: string, required: true }
+          - { name: blog, label: Blog, type: string, required: true }
+          - { name: random, label: Random post, type: string, required: true }
+          - { name: rss, label: RSS link, type: string, required: true }
+          - { name: tags, label: Tag filter, type: string, required: true }
+          - { name: showAll, label: All posts, type: string, required: true }
+          - { name: back, label: Back to blog, type: string, required: true }
+          - { name: light, label: Light mode, type: string, required: true }
+          - { name: dark, label: Dark mode, type: string, required: true }
+          - { name: close, label: Close project, type: string, required: true }
+          - { name: next, label: Next project, type: string, required: true }
+          - { name: previous, label: Previous project, type: string, required: true }
+          - { name: sampleProject, label: Sample project, type: string, required: true }
+          - { name: samplePost, label: Sample post, type: string, required: true }
+          - { name: empty, label: Empty gallery, type: string, required: true }
+          - { name: emptyBlog, label: Empty blog, type: string, required: true }
+          - { name: notFound, label: Missing page title, type: string, required: true }
+
+  - name: missing
+    label: Missing page
+    type: file
+    path: content/not-found.md
+    operations: false
+    site: { path: /404.html }
+    fields:
+      - { name: body, label: Message, type: rich-text, required: true }
+
+components:
+  cover:
+    label: Cover image
+    type: image
+    required: true
+    description: Upload a photo or choose one from Images.
+  alt:
+    label: Image description
+    type: string
+    required: true
+    description: Briefly describe the picture for someone who can’t see it.
+  draft:
+    label: Hide from the site
+    type: boolean
+    default: false
+    description: Turn this on to save a draft. Files in the public GitHub repository remain visible.
+  sample:
+    label: Show sample label
+    type: boolean
+    default: false
+    description: Turn this off once the sample has been replaced with your own work.

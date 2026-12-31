@@ -4,6 +4,27 @@
 
 A static Astro portfolio with one responsive gallery and a blog. The gallery has category filters and a project viewer. The blog has tags, a random-post button and optional RSS.
 
+## Edit in your browser
+
+[Open the editor](https://anyatalreja.github.io/admin/) or [go directly to Pages CMS](https://app.pagescms.org/github/anyatalreja/anyatalreja.github.io).
+
+**First visit** — The repository owner signs in with GitHub and installs the [Pages CMS GitHub App](https://pagescms.org/docs/quick-start/) for `anyatalreja/anyatalreja.github.io`. Select just this repository. Open the project on `main`. The forms come from `.pages.yml` at the root of the repo. No token or server setup is needed.
+
+**To publish** — Save on `main`. Each save makes a GitHub commit, and [GitHub Actions](https://github.com/anyatalreja/anyatalreja.github.io/actions/workflows/pages.yml) rebuilds the site. Check the latest run before refreshing the [live site](https://anyatalreja.github.io/).
+
+| In the editor | What to do |
+| --- | --- |
+| Introduction | Edit the bio and links beside the gallery. |
+| Portfolio | Add a project or open a sample to replace it. Choose a cover image and fill in its description. Smaller gallery positions appear first. |
+| Blog | Write a post with the visual editor. Choose a date, add tags and write a short summary. The title sets the filename when you create a post. Later title edits keep its link stable. |
+| Images | Upload images or reuse them in the cover picker. Replace references to an old image before deleting it. |
+| Site settings | Change the name, colors, fonts, gallery, RSS or button labels. RSS starts off. |
+| Missing page | Change the message visitors see when they follow an outdated link. |
+
+Turn off **Show sample label** when you replace an example. Turn on **Hide from the site** to save a draft. The public repository still contains saved drafts and uploaded files. Keep private material out of the repository.
+
+The editor preserves extra keys, including custom CSS, when you save. You can still change the site address and custom CSS directly in `site.toml`. If you change the domain, update `settings.site.url` in `.pages.yml` so the editor’s page links follow it.
+
 ## Run the site
 
 Use Node.js 22.12+ or 24 and npm. In the project folder, run the following commands.
@@ -51,7 +72,7 @@ draft: true
 This drawing started with a single vein. I followed the smaller branches **out to the edge**.
 ```
 
-Lower `order` values appear first. The default is 1000. Categories come from published projects. Listed categories appear first in the order given in `site.toml`. A new category like `Textile Studies` gets the address `/work/textile-studies/`. Update any links in `content/profile.md` when you change or remove a category.
+Lower `order` values appear first. The default is 1000. Categories listed in `site.toml` keep their filter pages even while all their projects are hidden. They appear first, in the configured order. A new category like `Textile Studies` gets the address `/work/textile-studies/`. Update any links in `content/profile.md` when you change or remove a category.
 
 ### Write a post
 
